@@ -1,16 +1,24 @@
-# This is a sample Python script.
+import json
+import sys
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
-
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+from command_processor import Command, CommandProcessor
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+def load_commands(path):
+    with open(path, encoding="utf-8") as f:
+        return [Command(d["command_id"], d["player_id"], d["amount"]) for d in json.load(f)]
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+
+def main():
+    path = sys.argv[1] if len(sys.argv) > 1 else "data/commands.json"
+    proc = CommandProcessor()
+    for cmd in load_commands(path):
+        proc.process(cmd)
+    print(f"\nОбработано уникальных команд: {len(proc.history)}, "
+          f"ёмкость таблицы: {proc.history.capacity}")
+    for player, balance in sorted(proc.accounts.items()):
+        print(f"  счёт {player}: {balance}")
+
+
+if __name__ == "__main__":
+    main()
